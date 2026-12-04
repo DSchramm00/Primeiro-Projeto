@@ -48,7 +48,8 @@ public class ProdutoController {
         Produto produto = new Produto(
                     dados.getNome(),
                     dados.getValor(),
-                    dados.getCodigo()   
+                    dados.getCodigo(),
+                    dados.getQuantidadeEstoque()   
                 );
 
         Produto resposta = produtoService.criarProduto(produto);
@@ -56,7 +57,8 @@ public class ProdutoController {
         ProdutoResponseDTO produtoResponse = new ProdutoResponseDTO(
             resposta.getNome(),
             resposta.getValor(),
-            resposta.getCodigo()
+            resposta.getCodigo(),
+            resposta.getQuantidadeEstoque()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(produtoResponse);
@@ -71,7 +73,8 @@ public class ProdutoController {
             new ProdutoResponseDTO(
                 p.getNome(),
                 p.getValor(),
-                p.getCodigo())
+                p.getCodigo(),
+                p.getQuantidadeEstoque())
         )
         .toList();
     }
@@ -91,7 +94,8 @@ public class ProdutoController {
             new ProdutoResponseDTO(
             produtoPage.getNome(),
             produtoPage.getValor(),
-            produtoPage.getCodigo()
+            produtoPage.getCodigo(),
+            produtoPage.getQuantidadeEstoque()
             ));
     }
 
@@ -107,7 +111,8 @@ public class ProdutoController {
         ProdutoResponseDTO dto = new ProdutoResponseDTO(
             produto.getNome(),
             produto.getValor(),
-            produto.getCodigo()
+            produto.getCodigo(),
+            produto.getQuantidadeEstoque()
         );
         
         return ResponseEntity.ok(dto);
@@ -125,6 +130,10 @@ public class ProdutoController {
     @PutMapping("/produtos/{codigo}")
     public ResponseEntity<?> atualizarProduto(@PathVariable int codigo,@Valid @RequestBody ProdutoRequestDTO dadosAtualizados){
 
+        if (dadosAtualizados.getQuantidadeEstoque() != null) {
+            return ResponseEntity.badRequest().body("A quantidade em estoque só pode ser alterada pelos endpoints de entrada e saída.");
+        }
+
         Produto produtoAtualizado = new Produto(
             dadosAtualizados.getNome(),
             dadosAtualizados.getValor(),
@@ -140,7 +149,8 @@ public class ProdutoController {
         ProdutoResponseDTO responseAtualizado = new ProdutoResponseDTO(
             resposta.get().getNome(),
             resposta.get().getValor(),
-            resposta.get().getCodigo()    
+            resposta.get().getCodigo(),
+            resposta.get().getQuantidadeEstoque()
         );
         
         return ResponseEntity.ok(responseAtualizado);

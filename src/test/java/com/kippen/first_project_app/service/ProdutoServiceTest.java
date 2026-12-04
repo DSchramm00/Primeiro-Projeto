@@ -37,7 +37,7 @@ public class ProdutoServiceTest {
 
     @Test
     void deveAparecerExceptionCodigoDuplicado(){
-        Produto produto = new Produto("Refrigerante", 50, 123);
+        Produto produto = new Produto("Refrigerante", 50, 123,25);
 
         when(produtoRepository.existsByCodigo(123))
             .thenReturn(true);
@@ -51,7 +51,7 @@ public class ProdutoServiceTest {
 
     @Test
     void deveCadastrarProdutoQuandoCodigoNaoExiste(){
-        Produto produto = new Produto("Chocolate", 22, 13);
+        Produto produto = new Produto("Chocolate", 22, 13, 10);
 
         when(produtoRepository.existsByCodigo(13))
             .thenReturn(false);
@@ -68,7 +68,7 @@ public class ProdutoServiceTest {
 
     @Test
     void deveRetornarExceptionSeOBancoFalhar(){
-        Produto produto = new Produto("Feijão", 41, 22);
+        Produto produto = new Produto("Feijão", 41, 22, 32);
 
         when(produtoRepository.existsByCodigo(22))
             .thenReturn(false);
@@ -90,7 +90,7 @@ public class ProdutoServiceTest {
 
     @Test 
     void QuandoProdutoForEncotrado(){
-        Produto produto = new Produto("Parafal", 780, 157);
+        Produto produto = new Produto("Parafal", 780, 157, 6);
         
         when(produtoRepository.findByCodigo(157))
             .thenReturn(Optional.of(produto));
@@ -131,9 +131,9 @@ public class ProdutoServiceTest {
 
     @Test
     void TestarRetornoRealDoService(){
-        Produto produto = new Produto("Pizza", 25, 99);
+        Produto produto = new Produto("Pizza", 25, 99, 350);
 
-        Produto produtoSalvo = new Produto("Pizza", 25, 99);
+        Produto produtoSalvo = new Produto("Pizza", 25, 99, 213);
 
         when(produtoRepository.existsByCodigo(99)).thenReturn(false);
 
@@ -146,7 +146,7 @@ public class ProdutoServiceTest {
 
     @Test
     void VerificarRetornoInternoCriarProduto(){
-        Produto produto = new Produto("Fan 160", 21000, 157);
+        Produto produto = new Produto("Fan 160", 21000, 157,1);
 
         when(produtoRepository.existsByCodigo(157))
             .thenReturn(false);

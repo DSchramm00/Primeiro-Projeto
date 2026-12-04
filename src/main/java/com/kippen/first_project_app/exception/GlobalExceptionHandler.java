@@ -78,4 +78,13 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.badRequest().body(resposta);
     }
+
+    @ExceptionHandler(ProdutoNaoEncontradoException.class)
+    public ResponseEntity<Map<String, Object>> tratarProdutoNaoEncontrado(ProdutoNaoEncontradoException ex){
+        Map<String, Object> resposta = new HashMap<>();
+        resposta.put("status", 404);
+        resposta.put("erro", ex.getMessage());
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(resposta);
+    }
 }

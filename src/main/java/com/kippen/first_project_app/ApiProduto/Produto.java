@@ -11,6 +11,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 @Getter 
 @Setter 
@@ -22,7 +23,7 @@ public class Produto {
     @GeneratedValue (strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank(message = "O nome é orbigatório!")
+    @NotBlank(message = "O nome é obrigatório!")
     private String nome;
 
     @Positive(message = "O valor deve ser maior que 0!")
@@ -31,7 +32,16 @@ public class Produto {
     @Positive(message = "O valor deve ser maior que 0!")
     @Column(unique = true)
     private int codigo;
+
+    @PositiveOrZero(message = "O estoque não pode ser negativo!")
+    private int quantidadeEstoque = 0;
     
+    public Produto(String nome, double valor, int codigo, int quantidadeEstoque){
+        this.nome = nome;
+        this.valor = valor;
+        this.codigo = codigo;
+        this.quantidadeEstoque = quantidadeEstoque;
+    }
 
     public Produto(String nome, double valor, int codigo){
         this.nome = nome;
