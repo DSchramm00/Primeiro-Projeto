@@ -1,7 +1,6 @@
 package com.kippen.first_project_app.service;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -10,13 +9,15 @@ import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.domain.ScrollPosition.Direction;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
+import com.kippen.first_project_app.ApiProduto.MovimentacaoEstoque;
 import com.kippen.first_project_app.ApiProduto.Produto;
+import com.kippen.first_project_app.ApiProduto.MovimentacaoEstoque.TipoMovimentacao;
 import com.kippen.first_project_app.dto.ProdutoRequestDTO;
 import com.kippen.first_project_app.exception.CodigoDuplicadoException;
+import com.kippen.first_project_app.repository.MovimentacaoEstoqueRepository;
 import com.kippen.first_project_app.repository.ProdutoRepository;
 
 import jakarta.transaction.Transactional;
@@ -25,26 +26,40 @@ import jakarta.transaction.Transactional;
 public class ProdutoService {
     
     private final ProdutoRepository produtoRepository;
+    private final MovimentacaoEstoqueService movimentacaoEstoqueService;
+    private final MovimentacaoEstoqueRepository movimentacaoEstoqueRepository;
 
-    public ProdutoService(ProdutoRepository produtoRepository){
+    public ProdutoService(ProdutoRepository produtoRepository, MovimentacaoEstoqueService movimentacaoEstoqueService, MovimentacaoEstoqueRepository movimentacaoEstoqueRepository){
         this.produtoRepository = produtoRepository;
+        this.movimentacaoEstoqueService = movimentacaoEstoqueService;
+        this.movimentacaoEstoqueRepository = movimentacaoEstoqueRepository;
     }
     
+    @Transactional 
     public Produto criarProduto(Produto produto) {
         if (produtoRepository.existsByCodigo(produto.getCodigo())) {
             throw new CodigoDuplicadoException("Código já cadastrado!");
         }
-        return produtoRepository.save(produto);
+        int qtdEstoqueSalvo = produto.getQuantidadeEstoque();
+        produto.setQuantidadeEstoque(0);
+        Produto produtoSalvo = produtoRepository.save(produto);
+        if (qtdEstoqueSalvo > 0) {
+            movimentacaoEstoqueService.registrarMovimentacao(produto.getCodigo(), qtdEstoqueSalvo, TipoMovimentacao.ENTRADA);
+        }
+        return produtoSalvo;
     }
 
+    @Transactional 
     public List<Produto> criarProdutoLote(List<ProdutoRequestDTO> produtos) {
+        List<MovimentacaoEstoque> movimentacaoLote = new ArrayList<>();
         List<Produto> lote = new ArrayList<>();
         Set<Integer> codigos = new HashSet<>();
         for (ProdutoRequestDTO produto : produtos) {
             Produto produtoLote = new Produto(
                 produto.getNome(),
                 produto.getValor(),
-                produto.getCodigo()
+                produto.getCodigo(),
+                produto.getQuantidadeEstoque()
             );
             if (produtoRepository.existsByCodigo(produto.getCodigo())) {
                  throw new CodigoDuplicadoException("O código inserido ja existe!");
@@ -56,9 +71,28 @@ public class ProdutoService {
                 throw new CodigoDuplicadoException("O código inserido ja existe!");
             }
 
+            int qtdEstoqueSalvo = produtoLote.getQuantidadeEstoque();
+
+            produtoLote.setQuantidadeEstoque(0);
+
+            MovimentacaoEstoque movimentacaoEstoqueLote = new MovimentacaoEstoque(
+                produtoLote,
+                qtdEstoqueSalvo,
+                TipoMovimentacao.ENTRADA
+            );
+
+            movimentacaoLote.add(movimentacaoEstoqueLote);
             lote.add(produtoLote);
         }
-        return produtoRepository.saveAll(lote);
+
+        List<Produto> produtosLoteSalvos = produtoRepository.saveAll(lote);
+        
+        for (MovimentacaoEstoque movimentacaoLoteUnica : movimentacaoLote) {
+            if (movimentacaoLoteUnica.getQuantidade() > 0) {
+                movimentacaoEstoqueService.registrarMovimentacao(movimentacaoLoteUnica.getProduto().getCodigo(), movimentacaoLoteUnica.getQuantidade(), movimentacaoLoteUnica.getTipo());
+            }
+        }
+        return produtosLoteSalvos;
     }
 
     public Page<Produto> listarProdutos(int page, int size, String sort) {
