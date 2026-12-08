@@ -10,7 +10,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.NoArgsConstructor;
 
 @Entity
@@ -20,7 +20,7 @@ public class MovimentacaoEstoque {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    @Positive(message = "Valor inadequado!")
+    @PositiveOrZero (message = "Valor inadequado!")
     private int quantidade;
     
     @Enumerated(EnumType.STRING)

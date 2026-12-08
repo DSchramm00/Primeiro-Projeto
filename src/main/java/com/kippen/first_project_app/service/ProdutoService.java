@@ -42,9 +42,11 @@ public class ProdutoService {
         }
         int qtdEstoqueSalvo = produto.getQuantidadeEstoque();
         produto.setQuantidadeEstoque(0);
-        Produto produtosSalvo = produtoRepository.save(produto);
-        movimentacaoEstoqueService.registrarMovimentacao(produto.getCodigo(), qtdEstoqueSalvo, TipoMovimentacao.ENTRADA);
-        return produtosSalvo;
+        Produto produtoSalvo = produtoRepository.save(produto);
+        if (qtdEstoqueSalvo > 0) {
+            movimentacaoEstoqueService.registrarMovimentacao(produto.getCodigo(), qtdEstoqueSalvo, TipoMovimentacao.ENTRADA);
+        }
+        return produtoSalvo;
     }
 
     @Transactional 

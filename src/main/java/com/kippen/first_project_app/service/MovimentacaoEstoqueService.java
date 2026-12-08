@@ -1,15 +1,16 @@
 package com.kippen.first_project_app.service;
 
 
-import java.lang.classfile.ClassFile.Option;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
-
-import javax.management.RuntimeErrorException;
 
 import org.springframework.stereotype.Service;
 
 import com.kippen.first_project_app.ApiProduto.MovimentacaoEstoque.TipoMovimentacao;
 import com.kippen.first_project_app.dto.EstoqueResponseDTO;
+import com.kippen.first_project_app.dto.MovimentacaoEstoqueResponseDTO;
 import com.kippen.first_project_app.exception.ProdutoNaoEncontradoException;
 import com.kippen.first_project_app.ApiProduto.MovimentacaoEstoque;
 import com.kippen.first_project_app.ApiProduto.Produto;
@@ -39,8 +40,8 @@ public class MovimentacaoEstoqueService {
 
         if (resultado.isPresent()) {
             Produto resposta = resultado.get();
-            if (quantidade <= 0) {
-                throw new IllegalArgumentException("Quantidade inválida! Digite um valor maior que 0");
+            if (quantidade < 0) {
+                throw new IllegalArgumentException("Quantidade inválida! Digite um valor válido!");
             }
             if (tipo == TipoMovimentacao.ENTRADA) {
                 resposta.setQuantidadeEstoque(resposta.getQuantidadeEstoque() + quantidade);
@@ -68,5 +69,27 @@ public class MovimentacaoEstoqueService {
             throw new ProdutoNaoEncontradoException("Produto não encontrado!");
         }
         return new EstoqueResponseDTO(resposta.get().getQuantidadeEstoque());
+    }
+
+    public List<MovimentacaoEstoqueResponseDTO> consultarHistorico(int codigo){
+        Optional<Produto> respostaProduto = produtoRepository.findByCodigo(codigo);
+        if (respostaProduto.isEmpty()) {
+            throw new ProdutoNaoEncontradoException("Produto não encontrado!");
+        }
+        List<MovimentacaoEstoqueResponseDTO> movimentacaoDTO = new ArrayList<>();
+        List<MovimentacaoEstoque> resposta = movimentacaoEstoqueRepository.findByProdutoCodigo(codigo);
+
+        for (MovimentacaoEstoque movimentacaoEstoqueUnico : resposta) {
+            MovimentacaoEstoqueResponseDTO movimentacaoEstoqueResponseDTO = new MovimentacaoEstoqueResponseDTO(
+                movimentacaoEstoqueUnico.getId(),
+                movimentacaoEstoqueUnico.getProduto().getCodigo(),
+                movimentacaoEstoqueUnico.getProduto().getNome(),
+                movimentacaoEstoqueUnico.getTipo(),
+                movimentacaoEstoqueUnico.getQuantidade(),
+                movimentacaoEstoqueUnico.getDataHora()
+            );
+            movimentacaoDTO.add(movimentacaoEstoqueResponseDTO);   
+        }
+        return movimentacaoDTO;
     }
 }
