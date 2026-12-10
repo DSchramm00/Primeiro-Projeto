@@ -1,34 +1,47 @@
-# First Project App
+First Project App
 
-Meu primeiro projeto utilizando Java e Spring Boot.
+API REST desenvolvida com Java e Spring Boot para gerenciamento de produtos e controle de estoque.
 
-Uma API REST para gerenciamento de produtos, com operações de cadastro, consulta, atualização e exclusão.
-
-## Tecnologias utilizadas
+  **Tecnologias**
 
 - Java
 - Spring Boot
-- Spring Data JPA
+- Spring Data JPA / Hibernate
 - Maven
-- Banco de dados H2
+- H2 Database
 - JUnit e Mockito
+- Lombok
 
-## Funcionalidades
+  **FUNCIONALIDADES**
 
-- Cadastrar produtos
-- Consultar produtos pelo código
-- Atualizar produtos
-- Excluir produtos
-- Validar dados
-- Tratar exceções
-- Testes automatizados
+- Cadastro, consulta, atualização e exclusão de produtos.
+- Cadastro de produtos em lote.
+- Paginação e ordenação de produtos.
+- Controle de entradas e saídas de estoque.
+- Consulta de estoque disponível.
+- Histórico de movimentações por produto.
+- Validação de dados e tratamento global de exceções.
 
-## Como executar
+  **COMO EXECUTAR**
 
-## No terminal, execute:
+Clone o repositório:
 
+git clone https://github.com/DSchramm00/Primeiro-Projeto.git
+
+Entre na pasta:
+
+cd Primeiro-Projeto
+
+E execute:
+
+**Windows:**
+mvnw.cmd spring-boot:run
+
+**Linux/macOS:**
 ./mvnw spring-boot:run
 
-## No Windows:
+O projeto utiliza H2 em memória, portanto os dados são reiniciados ao encerrar a aplicação.
 
-mvnw.cmd spring-boot:run
+**Autor**
+
+Davi Schramm — [GitHub](https://github.com/DSchramm00)
